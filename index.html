@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#080808" />
+  <title>The Sensei Barber Shop | Agenda privada</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="auth-locked">
+  <section class="auth-screen" id="authScreen" aria-label="Acceso privado">
+    <div class="auth-card">
+      <img src="assets/logo.png" alt="The Sensei Barber Shop">
+      <span class="eyebrow">Agenda privada</span>
+      <h1 id="authTitle">Iniciar sesión</h1>
+      <p id="authDescription">Ingresa con tu perfil de Jefe o Empleado.</p>
+      <form id="loginForm" class="auth-form">
+        <label><span>Usuario</span><input id="loginUser" autocomplete="username" required placeholder="Nombre de usuario"></label>
+        <label><span>Contraseña</span><input id="loginPassword" type="password" autocomplete="current-password" required placeholder="Contraseña"></label>
+        <div id="loginMessage" class="form-message" role="status"></div>
+        <button class="btn btn-gold" type="submit">Entrar</button>
+      </form>
+      <form id="bossSetupForm" class="auth-form hidden">
+        <label><span>Nombre del jefe</span><input id="setupBossName" autocomplete="username" required placeholder="Ej. Carlos"></label>
+        <label><span>Nueva contraseña</span><input id="setupBossPassword" type="password" minlength="4" autocomplete="new-password" required placeholder="Mínimo 4 caracteres"></label>
+        <label><span>Confirmar contraseña</span><input id="setupBossConfirm" type="password" minlength="4" autocomplete="new-password" required placeholder="Repite la contraseña"></label>
+        <div id="setupMessage" class="form-message" role="status"></div>
+        <button class="btn btn-gold" type="submit">Crear perfil de Jefe</button>
+      </form>
+      <small>Los usuarios y contraseñas se guardan únicamente en este dispositivo.</small>
+    </div>
+  </section>
+  <div class="noise" aria-hidden="true"></div>
+
+  <aside class="app-sidebar" aria-label="Navegación principal">
+    <div class="sidebar-brand">
+      <img src="assets/logo.png" alt="Logo The Sensei Barber Shop">
+      <div><strong>AGENDA</strong></div>
+    </div>
+    <nav class="side-nav">
+      <button class="side-link active" type="button" data-page-target="reservar"><span>Nueva cita</span><b id="navNewBadge">+</b></button>
+      <button class="side-link" type="button" data-page-target="agenda"><span>Citas registradas</span><b id="navAppointmentsCount">0</b></button>
+      <button class="side-link" type="button" data-page-target="barbers"><span>Barberos</span><b id="navBarbersCount">0</b></button>
+      <button class="side-link" type="button" data-page-target="services"><span>Cortes y servicios</span><b id="navServicesCount">0</b></button>
+      <button class="side-link" type="button" data-page-target="availability"><span>Ausencias</span><b id="navAbsencesCount">0</b></button>
+      <button class="side-link boss-only hidden" type="button" data-page-target="employees"><span>Empleados</span><b id="navEmployeesCount">0</b></button>
+    </nav>
+    <div class="sidebar-foot">
+      <button class="btn btn-ghost sidebar-action" id="sidebarExport" type="button">Extraer reporte</button>
+      <div class="session-profile" aria-label="Usuario conectado">
+        <div class="session-profile-copy">
+          <strong id="sessionName">—</strong>
+          <button class="profile-logout" id="logoutButton" type="button">Cerrar sesión</button>
+        </div>
+        <span class="profile-role-badge" id="sessionRole">—</span>
+      </div>
+      <span class="storage-note">Los datos se guardan en este dispositivo.</span>
+    </div>
+  </aside>
+
+
+  <main class="app-main">
+    <section class="barbers shell section legacy-barbers" aria-labelledby="barbersTitle">
+      <div class="section-heading">
+        <span>Equipo de trabajo</span>
+        <h2 id="barbersTitle">Selecciona el barbero</h2>
+      </div>
+      <div class="barber-grid" id="barberCards"></div>
+    </section>
+
+    <section class="booking-section section app-page active" id="reservar" data-page="reservar">
+      <div class="booking-wrap shell">
+        <div class="booking-intro">
+          <span class="eyebrow">Gestión privada</span>
+          <h2>Registrar una cita</h2>
+          <p>Introduce los datos del cliente, asigna un barbero y elige el horario. El sistema evita duplicar citas.</p>
+          <div class="rules">
+            <div><b>10:00–21:00</b><span>Horario de trabajo</span></div>
+            <div><b>Cada 30 min</b><span>Intervalos de citas</span></div>
+          </div>
+        </div>
+
+        <form class="booking-card" id="bookingForm" novalidate>
+          <div class="form-grid">
+            <label>
+              <span>Nombre completo</span>
+              <input id="clientName" name="clientName" type="text" autocomplete="name" placeholder="Ej. Carlos Rodríguez" required />
+            </label>
+            <label>
+              <span>Teléfono</span>
+              <input id="phone" name="phone" type="tel" autocomplete="tel" placeholder="Ej. 555 123 456" required />
+            </label>
+            <label>
+              <span>Barbero</span>
+              <select id="barber" name="barber" required>
+                <option value="">Selecciona</option>
+                <option value="Akira">Akira</option>
+                <option value="Kenji">Kenji</option>
+              </select>
+            </label>
+            <label>
+              <span>Servicio</span>
+              <select id="service" name="service" required>
+                <option value="">Selecciona</option>
+                <option value="Corte clásico">Corte clásico · 30 min</option>
+                <option value="Fade premium">Fade premium · 45 min</option>
+                <option value="Barba y perfilado">Barba y perfilado · 30 min</option>
+                <option value="Corte + barba">Corte + barba · 60 min</option>
+              </select>
+            </label>
+            <label>
+              <span>Fecha</span>
+              <input id="date" name="date" type="date" required />
+            </label>
+            <label>
+              <span>Hora</span>
+              <select id="time" name="time" required>
+                <option value="">Selecciona fecha y barbero</option>
+              </select>
+            </label>
+          </div>
+
+          <label class="full">
+            <span>Notas opcionales</span>
+            <textarea id="notes" name="notes" rows="3" placeholder="Preferencias de estilo, tipo de corte, etc."></textarea>
+          </label>
+
+          <div id="formMessage" class="form-message" role="status" aria-live="polite"></div>
+          <button class="btn btn-gold submit" type="submit">Guardar cita</button>
+        </form>
+      </div>
+    </section>
+
+    <section class="section config-section app-page" id="configuracion" data-page="config">
+      <div class="shell config-wrap">
+        <div class="booking-intro">
+          <span class="eyebrow">Panel personal</span>
+          <h2 id="configPageTitle">Barberos</h2>
+          <p>Agrega, edita o elimina elementos.</p>
+        </div>
+        <div class="config-panel">
+          <div class="config-tabs legacy-config-tabs">
+            <button class="btn btn-ghost config-tab active" type="button" data-config-tab="barbers">Barberos</button>
+            <button class="btn btn-ghost config-tab" type="button" data-config-tab="services">Cortes y servicios</button>
+            <button class="btn btn-ghost config-tab" type="button" data-config-tab="availability">Ausencias</button>
+          </div>
+
+          <div class="config-pane active" data-config-pane="barbers" data-page="barbers">
+            <form id="barberConfigForm" class="config-form">
+              <label><span>Nombre del barbero</span><input id="barberName" required placeholder="Ej. Miguel"></label>
+              <label><span>Especialidad</span><input id="barberSpecialty" placeholder="Ej. Fade y barba"></label>
+              <button class="btn btn-gold" type="submit">Agregar</button>
+            </form>
+            <div id="barberConfigList" class="config-list"></div>
+          </div>
+
+          <div class="config-pane" data-config-pane="services" data-page="services">
+            <form id="serviceConfigForm" class="config-form service-name-only">
+              <label><span>Nombre del servicio o corte</span><input id="serviceName" required placeholder="Ej. Corte clásico"></label>
+              <button class="btn btn-gold" type="submit">Agregar</button>
+            </form>
+            <div id="serviceConfigList" class="config-list"></div>
+          </div>
+
+
+          <div class="config-pane boss-only hidden" data-config-pane="employees" data-page="employees">
+            <form id="employeeForm" class="config-form employee-form">
+              <label><span>Nombre del empleado</span><input id="employeeName" required placeholder="Ej. Luis"></label>
+              <label><span>Contraseña</span><input id="employeePassword" type="password" minlength="4" required placeholder="Mínimo 4 caracteres"></label>
+              <button class="btn btn-gold" type="submit">Agregar empleado</button>
+            </form>
+            <div id="employeeList" class="config-list"></div>
+            <p class="config-note">Los empleados pueden usar la agenda, pero no pueden administrar otros usuarios.</p>
+          </div>
+
+          <div class="config-pane" data-config-pane="availability" data-page="availability">
+            <form id="availabilityForm" class="config-form availability-form">
+              <label><span>Barbero</span><select id="absenceBarber" required></select></label>
+              <label><span>Fecha</span><input id="absenceDate" type="date" required></label>
+              <label><span>Motivo</span>
+                <select id="absenceType" required>
+                  <option value="comida">Comida</option>
+                  <option value="salida">Sale por un rato</option>
+                  <option value="no-trabaja">No trabaja ese día</option>
+                </select>
+              </label>
+              <label class="absence-time"><span>Desde</span><select id="absenceStart"></select></label>
+              <label class="absence-time"><span>Hasta</span><select id="absenceEnd"></select></label>
+              <label class="absence-note"><span>Nota opcional</span><input id="absenceNote" placeholder="Ej. Almuerzo, diligencia..."></label>
+              <button class="btn btn-gold" type="submit">Bloquear horario</button>
+            </form>
+            <div id="availabilityList" class="config-list"></div>
+          </div>
+          <p class="config-note">Los bloqueos impiden registrar citas durante la comida, una salida o un día completo sin trabajo.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section shell upcoming app-page" id="agenda" data-page="agenda" aria-labelledby="upcomingTitle">
+      <div class="section-heading inline">
+        <div>
+          <span>Agenda diaria por barbero</span>
+          <h2 id="upcomingTitle">Citas registradas</h2>
+        </div>
+        <div class="agenda-actions">
+          <label class="schedule-date-label"><span>Ver fecha</span><input id="scheduleDate" type="date"></label>
+          <button class="btn btn-ghost" id="exportAgenda" type="button">Extraer citas en Excel</button>
+        </div>
+      </div>
+      <div class="schedule-carousel" aria-label="Agenda de barberos">
+        <button class="schedule-arrow" id="prevBarbers" type="button" aria-label="Ver barberos anteriores">‹</button>
+        <div id="appointmentsList" class="barber-schedules"></div>
+        <button class="schedule-arrow" id="nextBarbers" type="button" aria-label="Ver siguientes barberos">›</button>
+      </div>
+      <div class="schedule-pagination" id="schedulePagination" aria-live="polite"></div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="shell footer-inner">
+      <div>
+        <strong>THE SENSEI BARBER SHOP</strong>
+        <p>Disciplina, precisión y estilo en cada corte.</p>
+      </div>
+      <span>© <span id="year"></span> · Agenda privada local</span>
+    </div>
+  </footer>
+
+  <dialog id="agendaDialog">
+    <div class="dialog-head">
+      <div>
+        <span>Uso personal</span>
+        <h2>Agenda completa</h2>
+      </div>
+      <button id="closeAgenda" class="icon-btn" aria-label="Cerrar">×</button>
+    </div>
+    <div id="agendaContent" class="agenda-content"></div>
+  </dialog>
+
+  <script src="app.js"></script>
+</body>
+</html>
